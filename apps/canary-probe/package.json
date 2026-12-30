@@ -1,0 +1,14 @@
+{
+  "name": "@orblane-demo/canary-probe",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "@orblane-demo/shop-client": "workspace:*",
+    "pino": "^9"
+  },
+  "scripts": {
+    "start": "node src/index.mjs"
+  }
+}

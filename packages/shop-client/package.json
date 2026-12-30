@@ -1,0 +1,13 @@
+{
+  "name": "@orblane-demo/shop-client",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "dependencies": {
+    "zod": "^3"
+  }
+}

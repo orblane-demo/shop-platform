@@ -1,0 +1,3 @@
+* @orblane-demo/platform
+/apps/traffic-generator/ @orblane-demo/reliability
+/apps/canary-probe/ @orblane-demo/reliability

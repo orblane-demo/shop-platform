@@ -1,0 +1,18 @@
+apiVersion: config.orblane.dev/v1alpha1
+kind: RepositoryConfig
+components:
+  - path: apps/traffic-generator
+    name: traffic-generator
+    componentType: job
+    owner: group:reliability
+    exposure: private
+  - path: apps/canary-probe
+    name: canary-probe
+    componentType: job
+    owner: group:reliability
+    exposure: private
+  - path: packages/shop-client
+    name: shop-client
+    componentType: library
+    owner: group:platform
+    exposure: private

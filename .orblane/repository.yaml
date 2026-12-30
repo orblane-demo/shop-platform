@@ -1,0 +1,6 @@
+apiVersion: orblane.dev/v1
+kind: repository
+attributes:
+  environments:
+    production:
+      repository: orblane-demo/shop-deploy
