@@ -1,0 +1,16 @@
+groups:
+  - name: brightwave-shop
+    interval: 15s
+    rules:
+      - record: shop:http_requests:rate5m
+        expr: sum by (service, route, status_class) (rate(shop_http_requests_total[5m]))
+      - record: shop:http_errors:rate5m
+        expr: sum by (service, route) (rate(shop_http_requests_total{status_class=~"4xx|5xx"}[5m]))
+      - record: shop:http_error_ratio:5m
+        expr: sum by (service) (rate(shop_http_requests_total{status_class="5xx",route!="/canary"}[5m])) / clamp_min(sum by (service) (rate(shop_http_requests_total{route!="/canary"}[5m])), 1e-9)
+      - record: shop:http_request_duration_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (service, le) (rate(shop_http_request_duration_seconds_bucket[5m])))
+      - record: shop:canary_5xx:rate5m
+        expr: sum(rate(shop_http_requests_total{service="notifications-api",route="/canary",status_class="5xx"}[5m]))
+      - record: shop:canary_degraded:max
+        expr: max(shop_canary_degraded{service="notifications-api"})

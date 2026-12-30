@@ -4,17 +4,24 @@ import http from "node:http";
 import test from "node:test";
 import { runProbe } from "./index.mjs";
 
-test("canary-probe reports HTTP status from /canary", async () => {
+test("canary-probe observes 503 scheduled exercise and 200 recovery on /canary", async () => {
+  let degraded = true;
   const server = http.createServer((_req, res) => {
-    res.writeHead(503, { "content-type": "application/json" });
-    res.end(JSON.stringify({ canary: "scheduled-exercise" }));
+    res.writeHead(degraded ? 503 : 200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ canary: degraded ? "scheduled-exercise" : "ok" }));
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
+  const url = `http://127.0.0.1:${server.address().port}/canary`;
   try {
-    const out = await runProbe(`http://127.0.0.1:${server.address().port}/canary`);
-    assert.equal(out.ok, false);
-    assert.equal(out.status, 503);
+    const failed = await runProbe(url);
+    assert.equal(failed.ok, false);
+    assert.equal(failed.status, 503);
+
+    degraded = false;
+    const recovered = await runProbe(url);
+    assert.equal(recovered.ok, true);
+    assert.equal(recovered.status, 200);
   } finally {
     server.close();
   }
