@@ -1,0 +1,108 @@
+{
+  "uid": "brightwave-shop",
+  "title": "Brightwave Demo Shop",
+  "description": "Fixed-query operational overview for the Brightwave demo shop.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "utc",
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Request Rate by Service",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service) (shop:http_requests:rate5m)",
+          "legendFormat": "{{service}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Error Rate (4xx / 5xx, Excluding Scheduled Canary)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service) (shop:http_errors:rate5m{route!=\"/canary\"})",
+          "legendFormat": "{{service}} errors/s"
+        },
+        {
+          "refId": "B",
+          "expr": "shop:http_error_ratio:5m",
+          "legendFormat": "{{service}} 5xx ratio"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Request Latency p95 (Seconds)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "shop:http_request_duration_seconds:p95_5m",
+          "legendFormat": "{{service}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Scheduled Canary Exercise (notifications-api /canary)",
+      "description": "Every six hours at :00 UTC for four minutes, notifications-api intentionally returns HTTP 503 on /canary and recovers at :04.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "fieldConfig": { "defaults": { "min": 0 }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "shop:canary_degraded:max",
+          "legendFormat": "scheduled exercise active (0/1)"
+        },
+        {
+          "refId": "B",
+          "expr": "shop:canary_5xx:rate5m",
+          "legendFormat": "/canary 5xx/s"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Release in Use",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (service, release) (shop_build_info)",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    }
+  ]
+}

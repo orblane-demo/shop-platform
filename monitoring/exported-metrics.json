@@ -1,0 +1,26 @@
+{
+  "services": {
+    "storefront": [
+      "shop_build_info",
+      "shop_http_requests_total",
+      "shop_http_request_duration_seconds_bucket",
+      "shop_http_request_duration_seconds_sum",
+      "shop_http_request_duration_seconds_count"
+    ],
+    "checkout-api": [
+      "shop_build_info",
+      "shop_http_requests_total",
+      "shop_http_request_duration_seconds_bucket",
+      "shop_http_request_duration_seconds_sum",
+      "shop_http_request_duration_seconds_count"
+    ],
+    "notifications-api": [
+      "shop_build_info",
+      "shop_canary_degraded",
+      "shop_http_requests_total",
+      "shop_http_request_duration_seconds_bucket",
+      "shop_http_request_duration_seconds_sum",
+      "shop_http_request_duration_seconds_count"
+    ]
+  }
+}

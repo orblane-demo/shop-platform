@@ -9,6 +9,6 @@
     "node": ">=26"
   },
   "scripts": {
-    "test": "node --test packages/*/src/*.test.mjs apps/*/src/*.test.mjs"
+    "test": "node --test packages/*/src/*.test.mjs apps/*/src/*.test.mjs monitoring/*.test.mjs"
   }
 }
